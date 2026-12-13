@@ -69,6 +69,11 @@ public struct ReaderStyle: Codable, Hashable, Sendable {
 
     public static let fontSizeRange: ClosedRange<Double> = 12...40
 
+    /// Page background as "#rrggbb", for the area around the web view.
+    public var backgroundHex: String { theme.colors.background }
+    public var textHex: String { theme.colors.text }
+    public var isDark: Bool { theme == .dark || theme == .black }
+
     public var css: String {
         let colors = theme.colors
         return """

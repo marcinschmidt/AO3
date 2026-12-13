@@ -26,14 +26,17 @@ public struct EPUBBuilder: Sendable {
     /// Title of the book; marks partial downloads, e.g. "Title (rozdz. 3–7)".
     public static func bookTitle(for work: WorkDetail) -> String {
         let indices = work.chapters.map(\.index)
-        guard let first = indices.min(), let last = indices.max(),
-              work.info.chapterCount > 1,
-              !(first == 1 && last >= work.info.chapterCount) else {
-            return work.info.title
+        guard let first = indices.min(), let last = indices.max() else { return work.info.title }
+        return bookTitle(for: work.info, chapters: first...last)
+    }
+
+    public static func bookTitle(for info: WorkSummary, chapters range: ClosedRange<Int>) -> String {
+        guard info.chapterCount > 1, !(range.lowerBound == 1 && range.upperBound >= info.chapterCount) else {
+            return info.title
         }
-        return first == last
-            ? "\(work.info.title) (rozdz. \(first))"
-            : "\(work.info.title) (rozdz. \(first)–\(last))"
+        return range.lowerBound == range.upperBound
+            ? "\(info.title) (rozdz. \(range.lowerBound))"
+            : "\(info.title) (rozdz. \(range.lowerBound)–\(range.upperBound))"
     }
 
     /// Safe file name, e.g. "All_the_Young_Dudes_ch3-7.epub".
